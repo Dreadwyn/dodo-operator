@@ -373,6 +373,16 @@ nav#nav button[aria-pressed=true]{font-weight:700}
 @media(prefers-reduced-motion:reduce){.academy-pizza{animation:none}}
 
 
+
+.sprint-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:16px;border:1px solid var(--acc);background:var(--acc-soft);border-radius:18px}
+.sprint-banner>div{display:grid;gap:3px;min-width:0}.sprint-banner small{font-weight:700;color:var(--acc)}.sprint-banner strong{font-size:19px;line-height:1.2}.sprint-banner span{color:var(--ink-2);font-size:12px}.sprint-cta{background:#c74000;color:white;font-weight:700;white-space:nowrap;border:0;min-height:46px}
+.sprint-header{display:grid;grid-template-columns:1fr 190px;gap:18px;background:var(--academy-hero);color:white;border-radius:22px;padding:22px;margin-bottom:12px}.sprint-header h2{font-size:34px;color:inherit;margin:6px 0}.sprint-header .academy-eyebrow{color:#ffac86}.sprint-header p{font-size:14px;color:#dedede;margin:7px 0}.sprint-countdown{display:grid;gap:6px;background:#ffffff14;padding:14px;border-radius:16px}.sprint-countdown>strong{font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}.sprint-countdown small{color:#ddd}.sprint-countdown label{font-size:12px;color:#ddd}.sprint-countdown input{margin-top:5px;color:var(--ink);font-size:16px}
+.sprint-toggle,.sprint-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.sprint-toggle button{font-size:12px;min-height:48px}.sprint-toggle button[aria-pressed=true]{background:var(--acc-soft);border:1px solid var(--acc);color:var(--acc)}.sprint-player{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:14px;display:grid;gap:6px;min-width:0}.sprint-player strong{font-size:27px;line-height:1;letter-spacing:-.04em}.sprint-player span,.sprint-player small{font-size:12px;color:var(--mut)}
+.sprint-phase{display:flex;width:100%;align-items:center;text-align:left;gap:12px;margin-top:9px;padding:13px;border-radius:15px}.sprint-phase[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}.sprint-step{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--acc-soft);color:var(--acc);font-weight:700;flex-shrink:0}.sprint-phase>span:nth-child(2){display:grid;gap:3px;flex:1}.sprint-phase small{font-size:12px;line-height:1.25}.sprint-phase time{font-weight:700;font-size:12px;color:var(--acc);font-variant-numeric:tabular-nums}
+.sprint-turn{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--acc-soft);border:1px solid var(--acc);border-radius:16px;padding:12px 16px;margin-bottom:14px}.sprint-turn>div{display:grid;gap:2px}.sprint-turn strong{font-size:21px}.sprint-turn small{color:var(--acc)}.sprint-turn-clock{font-size:12px;text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}.sprint-question{text-align:center}.sprint-food-photo{height:140px;width:140px;object-fit:contain;margin:4px auto}.sprint-answer{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;animation:fadeUp .2s var(--ease)}.sprint-answer h3{margin:0 0 10px;color:var(--ok);font-size:20px}.sprint-answer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;grid-template-columns:1fr 1fr}.sprint-answer li{padding:7px 9px;background:var(--surface-2);border-radius:9px;font-size:14px;overflow-wrap:anywhere}.sprint-answer details{margin-top:12px;font-size:13px;color:var(--mut)}.sprint-controls{display:grid;gap:8px}.sprint-controls button{width:100%;font-weight:700;min-height:48px}.sprint-good{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}.sprint-partial{background:var(--acc-soft);color:var(--acc);border-color:var(--acc)}.sprint-wrong{background:var(--no-soft);color:var(--no);border-color:var(--no)}
+@media(max-width:560px){.sprint-banner{align-items:stretch;flex-direction:column}.sprint-cta{width:100%}.sprint-header{grid-template-columns:1fr;padding:17px;gap:10px}.sprint-header h2{font-size:30px}.sprint-countdown{grid-template-columns:1fr 118px;align-items:center;gap:2px 10px}.sprint-countdown>strong{grid-column:1;font-size:24px}.sprint-countdown label{grid-row:1/3;grid-column:2}.sprint-player{padding:11px}.sprint-player strong{font-size:25px}.sprint-phase{gap:8px}}
+
+
 </style>
 </head>
 <body>
@@ -559,6 +569,7 @@ const PLAN={
 };
 
 function goTab(idx,cardCat){
+  stopSprintTimers();if(location.hash==='#sprint')history.replaceState(null,'',location.pathname+location.search);
   clearKeys();
   setNav(idx);
   if(idx===0)tests();
@@ -715,7 +726,7 @@ function tests(){
   const examBtn=btn('Пробная аттестация: 25 случайных вопросов',()=>quiz(mix(all.flatMap(gen)).slice(0,25),'Аттестация'),'btn-wide');
   examBtn.style.marginTop='12px';
 
-  v.replaceChildren(trainingIntro(),hero,planBox,h('h2',{textContent:'Тесты по темам'}),tiles,examBtn);
+  v.replaceChildren(sprintPromo(),trainingIntro(),hero,planBox,h('h2',{textContent:'Тесты по темам'}),tiles,examBtn);
   enter(v);
 }
 
@@ -1247,7 +1258,7 @@ function renderTraining(){
   }
   if(!recs.length)review.append(h('p',{className:'academy-muted',textContent:'После первого урока здесь появятся твои карточки и даты повторения.'}));
   review.append(h('p',{className:'academy-source',textContent:'Учимся по составам, уже записанным в меню. Доступно '+trainingCatalog.length+' позиций; отсутствующие составы не выдумываем. Это учебная база, не справочник аллергенов.'}));
-  v.replaceChildren(h('div',{className:'academy-title'},h('div',{},h('div',{className:'academy-eyebrow',textContent:'Академия оператора'}),h('h2',{textContent:'Составы без подсказок'})),h('span',{className:'academy-pill',textContent:trainingCatalog.length+' позиций'})),statRow,panel,review);
+  v.replaceChildren(sprintPromo(),h('div',{className:'academy-title'},h('div',{},h('div',{className:'academy-eyebrow',textContent:'Академия оператора'}),h('h2',{textContent:'Составы без подсказок'})),h('span',{className:'academy-pill',textContent:trainingCatalog.length+' позиций'})),statRow,panel,review);
   enter(v);
 }
 function startTraining(kind){
@@ -1341,6 +1352,130 @@ function startTraining(kind){
 }
 /* TRAINING UI END */
 
+
+/* SPRINT CORE START */
+const Sprint = (() => {
+  const newPlayer=()=>({cards:{},exam:{}});
+  const init=(now=Date.now())=>{const d=new Date(now);d.setHours(17,0,0,0);return {start:now,deadline:d.getTime(),players:[newPlayer(),newPlayer()],turn:0,dual:true,phase:'pizza',current:null}};
+  function load(raw,now=Date.now()){
+    const fresh=init(now);if(!raw||typeof raw!=='object'||!Array.isArray(raw.players)||raw.players.length!==2)return fresh;
+    return {...fresh,...raw,players:raw.players.map(p=>({cards:p?.cards&&typeof p.cards==='object'?p.cards:{},exam:p?.exam&&typeof p.exam==='object'?p.exam:{}})),turn:Number.isInteger(raw.turn)&&raw.turn>=0?raw.turn:0,deadline:Number.isFinite(raw.deadline)?raw.deadline:fresh.deadline,start:Number.isFinite(raw.start)?raw.start:now};
+  }
+  const scope=(catalog,phase)=>catalog.filter(x=>phase==='pizza'?x.category==='Пиццы':phase==='snack'?x.category!=='Пиццы':true);
+  function candidates(s,catalog,player){
+    const p=s.players[player],phase=s.phase,all=scope(catalog,phase);
+    if(phase==='exam')return all.filter(x=>!Object.hasOwn(p.exam,x.name));
+    if(phase==='errors')return all.filter(x=>p.cards[x.name]?.wrong>0&&(p.cards[x.name].level||0)<2);
+    return all.filter(x=>(p.cards[x.name]?.level||0)<2);
+  }
+  function pick(s,catalog,now=Date.now()){
+    if(s.current&&catalog.some(x=>x.name===s.current.name)&&s.current.phase===s.phase&&(s.dual||s.current.player===0))return s.current;
+    const first=s.dual?s.turn%2:0,players=s.dual?[first,1-first]:[0];
+    for(const player of players){
+      const p=s.players[player],list=candidates(s,catalog,player);
+      if(!list.length)continue;
+      const eligible=list.filter(x=>{const r=p.cards[x.name];return !r||r.dueTurn<=s.turn||r.dueAt<=now});
+      const missed=eligible.filter(x=>p.cards[x.name]?.wrong>0&&p.cards[x.name]?.level===0);
+      const fresh=eligible.filter(x=>!p.cards[x.name]);
+      const pool=missed.length?missed:fresh.length?fresh:eligible.length?eligible:list;
+      // If the other person just heard a recipe, choose a different one when available.
+      const unique=pool.filter(x=>x.name!==s.lastName);
+      const ordered=(unique.length?unique:pool);
+      // Start the partner on the other end of the menu, not the previous answer.
+      const x=player===0?ordered[0]:ordered[ordered.length-1];
+      return {name:x.name,player,phase:s.phase};
+    }
+    return null;
+  }
+  function mark(s,item,result,now=Date.now()){
+    if(!s.current||s.current.name!==item.name||s.current.player!==item.player||s.phase!==item.phase)return false;
+    const p=s.players[item.player];
+    if(item.phase==='exam')p.exam[item.name]=result==='ok';
+    else {
+      const r=p.cards[item.name]||{level:0,ok:0,wrong:0,dueTurn:0,dueAt:0};
+      if(result==='ok'){r.ok++;r.level=Math.min(2,r.level+1);r.dueTurn=s.turn+8;r.dueAt=now+10*60000}
+      else{r.wrong++;r.level=0;r.dueTurn=s.turn+6;r.dueAt=now+3*60000}
+      p.cards[item.name]=r;
+    }
+    s.lastName=item.name;s.turn++;s.current=null;return true;
+  }
+  function stats(s,catalog,player){
+    const p=s.players[player],names=new Set(catalog.map(x=>x.name)),rows=Object.entries(p.cards).filter(([k])=>names.has(k)).map(([,v])=>v),exam=Object.entries(p.exam).filter(([k])=>names.has(k)).map(([,v])=>v);
+    return {seen:rows.length,known:rows.filter(r=>r.level>=2).length,weak:rows.filter(r=>r.wrong&&r.level<2).length,exam:exam.length,examOk:exam.filter(Boolean).length};
+  }
+  return {init,load,scope,candidates,pick,mark,stats};
+})();
+/* SPRINT CORE END */
+let sprintState=Sprint.load(readLS('operator-sprint-v1',null));
+let sprintClock=null,sprintQuestionClock=null;
+const sprintSave=()=>writeLS('operator-sprint-v1',sprintState);
+const sprintNames=['Барсбек','Девушка'];
+function stopSprintTimers(){clearInterval(sprintClock);clearInterval(sprintQuestionClock);sprintClock=null;sprintQuestionClock=null}
+const sprintFormat=t=>new Intl.DateTimeFormat('ru',{hour:'2-digit',minute:'2-digit'}).format(new Date(t));
+const sprintLeft=()=>{const m=Math.max(0,Math.ceil((sprintState.deadline-Date.now())/60000));return m?Math.floor(m/60)+' ч '+String(m%60).padStart(2,'0')+' мин':'Время вышло'};
+const sprintPhases=[['pizza','Пиццы','38 позиций · запоминаем базовые соусы и начинки'],['snack','Закуски и десерты','27 позиций · повторяем вслух'],['errors','Повтор ошибок','Вернуться к сложным составам'],['exam','Экзамен','Проверка всех 65 без подсказок']];
+function sprintPromo(){
+  return h('section',{className:'sprint-banner'},h('div',{},h('small',{textContent:'Экспресс-подготовка'}),h('strong',{textContent:'Учимся вдвоём до 17:00'}),h('span',{textContent:'По очереди отвечайте вслух и проверяйте друг друга.'})),btn('Начать спринт',openSprint,'sprint-cta'));
+}
+function openSprint(){
+  clearKeys();stopSprintTimers();setNav(4);if(location.hash!=='#sprint')history.replaceState(null,'','#sprint');
+  const v=$('#v'),clock=h('strong',{textContent:sprintLeft()}),deadline=h('input',{type:'time',ariaLabel:'Время окончания',value:sprintFormat(sprintState.deadline)});
+  deadline.onchange=()=>{
+    const [hh,mm]=deadline.value.split(':').map(Number);if(!Number.isFinite(hh)||!Number.isFinite(mm))return;
+    const d=new Date();d.setHours(hh,mm,0,0);sprintState.deadline=d.getTime();sprintSave();openSprint();
+  };
+  const head=h('section',{className:'sprint-header'},h('div',{},h('div',{className:'academy-eyebrow',textContent:'Один телефон · два участника'}),h('h2',{textContent:'Спринт знаний'}),h('p',{textContent:'Не читайте состав заранее. Один отвечает вслух, второй открывает ответ и отмечает результат. Потом меняйтесь.'})),h('div',{className:'sprint-countdown'},h('small',{textContent:'До окончания'}),clock,h('label',{},h('span',{textContent:'Дедлайн'}),deadline)));
+  const players=h('div',{className:'sprint-players'});
+  for(let i=0;i<(sprintState.dual?2:1);i++){
+    const st=Sprint.stats(sprintState,trainingCatalog,i);
+    players.append(h('section',{className:'sprint-player'},h('small',{textContent:sprintNames[i]}),h('strong',{textContent:st.known+' / 65'}),h('span',{textContent:'Дважды верно · изучено '+st.seen}),h('div',{className:'academy-meter'},h('i',{style:'width:'+Math.round(st.known/65*100)+'%'})),h('small',{textContent:'Ошибок к повторению: '+st.weak+' · Экзамен: '+st.examOk+'/'+st.exam})));
+  }
+  const toggle=h('div',{className:'sprint-toggle'});
+  for(const [dual,label] of [[true,'Оба отвечают'],[false,'Я отвечаю, она проверяет']]){
+    toggle.append(h('button',{className:'academy-secondary',ariaPressed:String(sprintState.dual===dual),textContent:label,onclick:()=>{sprintState.dual=dual;sprintState.current=null;sprintSave();openSprint()}}));
+  }
+  const phaseList=h('section',{className:'academy-panel'},h('h2',{textContent:'План до дедлайна'}),h('p',{className:'academy-muted',textContent:'Рекомендуемый порядок. Можно начать любой этап. Повтор правильных составов через несколько вопросов, ошибки возвращаются быстрее.'}));
+  const fractions=[.39,.64,.84,1],span=Math.max(0,sprintState.deadline-sprintState.start);
+  sprintPhases.forEach(([id,title,desc],idx)=>{
+    const max=Sprint.scope(trainingCatalog,id).length;
+    const part=sprintState.players.slice(0,sprintState.dual?2:1);
+    const done=id==='exam'?part.reduce((n,p)=>n+Object.keys(p.exam).length,0):id==='errors'?part.reduce((n,_,i)=>n+Sprint.candidates({...sprintState,phase:id},trainingCatalog,i).length,0):part.reduce((n,p)=>n+Sprint.scope(trainingCatalog,id).filter(x=>p.cards[x.name]?.level>=2).length,0);
+    const detail=id==='errors'?'Осталось сложных: '+done:'Дважды верно / проверено: '+done+' / '+max*part.length;
+    phaseList.append(h('button',{className:'sprint-phase',ariaPressed:String(sprintState.phase===id),onclick:()=>{if(sprintState.phase!==id)sprintState.current=null;sprintState.phase=id;sprintSave();sprintPlay()}},h('span',{className:'sprint-step',textContent:String(idx+1)}),h('span',{},h('strong',{textContent:title}),h('small',{textContent:desc}),h('small',{textContent:detail})),h('time',{textContent:sprintFormat(sprintState.start+fractions[idx]*span)})));
+  });
+  v.replaceChildren(head,toggle,players,btn('Продолжить текущий этап',sprintPlay,'academy-primary'),phaseList,btn('Обычная тренировка',()=>{stopSprintTimers();history.replaceState(null,'',location.pathname+location.search);renderTraining()},'academy-secondary'));
+  sprintClock=setInterval(()=>clock.textContent=sprintLeft(),1000);enter(v);window.scrollTo(0,0);
+}
+function sprintPlay(){
+  stopSprintTimers();clearKeys();
+  const v=$('#v'),item=Sprint.pick(sprintState,trainingCatalog);
+  if(!item){
+    const p=sprintState.players.slice(0,sprintState.dual?2:1);
+    v.replaceChildren(h('section',{className:'academy-finish'},h('div',{className:'academy-eyebrow',textContent:'Этап завершён'}),h('h2',{textContent:sprintState.phase==='errors'?'Ошибок к повторению нет!':'Отличная работа!'}),...p.map((_,i)=>{const st=Sprint.stats(sprintState,trainingCatalog,i);return h('p',{textContent:sprintNames[i]+': '+st.known+' выучено, экзамен '+st.examOk+'/'+st.exam})})),btn('К плану',openSprint,'academy-primary'));return;
+  }
+  sprintState.current=item;sprintSave();
+  const recipe=trainingCatalog.find(x=>x.name===item.name),start=Date.now(),elapsed=h('span',{textContent:'0 сек'}),clock=h('span',{textContent:sprintLeft()});
+  const headline=h('div',{className:'sprint-turn'},h('div',{},h('small',{textContent:'Сейчас отвечает'}),h('strong',{textContent:sprintNames[item.player]})),h('div',{className:'sprint-turn-clock'},elapsed,clock));
+  const body=h('section',{className:'academy-question sprint-question'},h('div',{className:'academy-eyebrow',textContent:sprintState.phase==='exam'?'Экзамен без подсказок':'Назови состав вслух'}),h('h2',{textContent:recipe.name}),IMG[recipe.name]?pic(recipe.name,'sprint-food-photo'):'',h('p',{className:'academy-muted',textContent:'Сначала назови все ингредиенты. Второй участник проверяет только после ответа.'}));
+  const feedback=h('div');let done=false,revealed=false;
+  const actions=h('div',{className:'sprint-controls'});
+  function rate(result){
+    if(!revealed||done)return;done=true;
+    if(!Sprint.mark(sprintState,item,result))return;
+    sprintSave();sprintPlay();
+  }
+  function reveal(){
+    if(revealed)return;revealed=true;clearInterval(sprintQuestionClock);
+    feedback.replaceChildren(h('section',{className:'sprint-answer'},h('h3',{textContent:'Правильный состав'}),h('ul',{},...recipe.ingredients.map(x=>h('li',{textContent:x}))),h('details',{},h('summary',{textContent:'Исходное описание'}),h('p',{textContent:recipe.source})),recipe.descriptionOnly?h('small',{textContent:'Проверяются только компоненты, описанные в меню.'}):''));
+    actions.replaceChildren(btn('Всё верно',()=>rate('ok'),'sprint-good'),btn('Пропустил ингредиент',()=>rate('partial'),'sprint-partial'),btn('Не вспомнил',()=>rate('wrong'),'sprint-wrong'));
+  }
+  actions.append(btn('Открыть правильный состав',reveal,'academy-primary'));
+  v.replaceChildren(h('div',{className:'academy-lesson-head'},h('button',{className:'academy-back',ariaLabel:'Вернуться к плану',onclick:openSprint},svgIcon('M15 18l-6-6 6-6',20)),h('strong',{textContent:sprintPhases.find(x=>x[0]===sprintState.phase)[1]}),h('span',{textContent:'Ход '+(sprintState.turn+1)})),headline,body,feedback,actions);
+  sprintQuestionClock=setInterval(()=>elapsed.textContent=Math.floor((Date.now()-start)/1000)+' сек',1000);
+  sprintClock=setInterval(()=>clock.textContent=sprintLeft(),1000);enter(v);window.scrollTo(0,0);
+}
+
+
 // Bottom navigation
 const navItems=[
   ['Тесты','M9 12l2 2 4-4M5 3h14v18H5z'],
@@ -1355,7 +1490,7 @@ navItems.forEach(([n,d],i)=>{
   $('#navInner').append(b);
 });
 
-tests();
+if(location.hash==='#sprint')openSprint();else tests();
 </script>
 </body>
 </html>
