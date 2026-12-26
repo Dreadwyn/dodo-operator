@@ -8,6 +8,12 @@ const code=html.split('/* TRAINING CORE START */')[1].split('/* TRAINING CORE EN
 const T=vm.runInNewContext(code+'\nTraining');
 const catalog=T.build(MENU,D);
 assert.equal(catalog.length,65);
+const pepperoni=catalog.find(x=>x.name==='Пепперони'),doublePepperoni=catalog.find(x=>x.name==='Двойная Пепперони');
+assert(pepperoni&&doublePepperoni);
+assert(T.grade(pepperoni.ingredients,'пепперони, увеличенная порция моцареллы, томатный соус').ok);
+assert(T.grade(doublePepperoni.ingredients,'двойная порция пепперони, увеличенная порция моцареллы, томатный соус').ok);
+assert(!T.grade(pepperoni.ingredients,doublePepperoni.ingredients).ok);
+assert(!T.grade(doublePepperoni.ingredients,pepperoni.ingredients).ok);
 let n=0;
 for(const r of catalog){
  assert(r.ingredients.length>0 && r.ingredients.every(x=>!x.includes('можно убрать')));
