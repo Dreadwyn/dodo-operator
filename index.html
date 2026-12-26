@@ -383,6 +383,7 @@ nav#nav button[aria-pressed=true]{font-weight:700}
 @media(max-width:560px){.sprint-banner{align-items:stretch;flex-direction:column}.sprint-cta{width:100%}.sprint-header{grid-template-columns:1fr;padding:17px;gap:10px}.sprint-header h2{font-size:30px}.sprint-countdown{grid-template-columns:1fr 118px;align-items:center;gap:2px 10px}.sprint-countdown>strong{grid-column:1;font-size:24px}.sprint-countdown label{grid-row:1/3;grid-column:2}.sprint-player{padding:11px}.sprint-player strong{font-size:25px}.sprint-phase{gap:8px}}
 
 
+.sprint-profile{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px;margin:10px 0}.sprint-profile-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.sprint-profile-switch button{font-size:12px;min-height:39px;padding:7px 3px}.sprint-profile-switch button[aria-pressed=true]{color:var(--acc);background:var(--acc-soft);border-color:var(--acc)}.sprint-profile-edit{margin-top:8px;font-size:13px;color:var(--ink-2)}.sprint-profile-edit summary{cursor:pointer;padding:7px 3px;font-weight:600;color:var(--ink)}.sprint-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0 12px}.sprint-profile-fields>div{display:grid;gap:7px;min-width:0}.sprint-profile-fields label{display:grid;gap:4px;font-size:12px}.sprint-profile-fields input{min-width:0;font-size:16px;padding:9px}.sprint-turn strong,.sprint-player small{overflow-wrap:anywhere;min-width:0}
 </style>
 </head>
 <body>
@@ -1409,7 +1410,41 @@ const Sprint = (() => {
 let sprintState=Sprint.load(readLS('operator-sprint-v1',null));
 let sprintClock=null,sprintQuestionClock=null;
 const sprintSave=()=>writeLS('operator-sprint-v1',sprintState);
-const sprintNames=['Барсбек','Девушка'];
+const profileDefaults={names:['Участник 1','Участник 2'],nicks:['',''],mode:'names'};
+const cleanProfileValue=(value,fallback='')=>typeof value==='string'?value.trim().slice(0,32)||fallback:fallback;
+function readSprintProfile(){
+  const raw=readLS('operator-sprint-profile-v1',{})||{};
+  return {names:profileDefaults.names.map((d,i)=>cleanProfileValue(raw.names?.[i],d)),nicks:profileDefaults.nicks.map((d,i)=>cleanProfileValue(raw.nicks?.[i],d)),mode:raw.mode==='nicks'?'nicks':raw.mode==='anonymous'?'anonymous':'names'};
+}
+let sprintProfile=readSprintProfile();
+function saveSprintProfile(){writeLS('operator-sprint-profile-v1',sprintProfile)}
+function sprintName(i){return sprintProfile.mode==='anonymous'?profileDefaults.names[i]:sprintProfile.mode==='nicks'?(sprintProfile.nicks[i]||sprintProfile.names[i]):sprintProfile.names[i]}
+function applySprintProfileLink(){
+  if(!location.hash.startsWith('#sprint?'))return false;
+  const q=new URLSearchParams(location.hash.slice(8));
+  for(let i=0;i<2;i++){
+    if(q.has('name'+(i+1)))sprintProfile.names[i]=cleanProfileValue(q.get('name'+(i+1)),profileDefaults.names[i]);
+    if(q.has('nick'+(i+1)))sprintProfile.nicks[i]=cleanProfileValue(q.get('nick'+(i+1)));
+  }
+  if(['names','nicks','anonymous'].includes(q.get('mode')))sprintProfile.mode=q.get('mode');
+  saveSprintProfile();history.replaceState(null,'','#sprint');return true;
+}
+applySprintProfileLink();
+function sprintProfileEditor(){
+  const switcher=h('div',{className:'sprint-profile-switch',role:'group',ariaLabel:'Как показывать участников'});
+  for(const [mode,label] of [['names','Имена'],['nicks','Ники'],['anonymous','Скрыть имена']]){
+    switcher.append(h('button',{className:'academy-secondary',ariaPressed:String(sprintProfile.mode===mode),textContent:label,onclick:()=>{sprintProfile.mode=mode;saveSprintProfile();openSprint()}}));
+  }
+  const form=h('div',{className:'sprint-profile-fields'});
+  const fields=[];
+  for(let i=0;i<2;i++){
+    const nm=h('input',{type:'text',maxLength:32,value:sprintProfile.names[i],ariaLabel:'Имя участника '+(i+1),autocomplete:'off'});
+    const nk=h('input',{type:'text',maxLength:32,value:sprintProfile.nicks[i],ariaLabel:'Никнейм участника '+(i+1),placeholder:'Необязательно',autocomplete:'off'});
+    form.append(h('div',{},h('strong',{textContent:'Участник '+(i+1)}),h('label',{},h('span',{textContent:'Имя'}),nm),h('label',{},h('span',{textContent:'Никнейм'}),nk)));fields.push([nm,nk]);
+  }
+  const details=h('details',{className:'sprint-profile-edit'},h('summary',{textContent:'Изменить имена и никнеймы'}),form,btn('Сохранить имена',()=>{fields.forEach(([nm,nk],i)=>{sprintProfile.names[i]=cleanProfileValue(nm.value,profileDefaults.names[i]);sprintProfile.nicks[i]=cleanProfileValue(nk.value)});saveSprintProfile();openSprint()},'academy-primary'),h('p',{className:'academy-source',textContent:'Имена и ники хранятся только в этом браузере. Смена имени не сбрасывает учебный прогресс.'}));
+  return h('section',{className:'sprint-profile'},switcher,details);
+}
 function stopSprintTimers(){clearInterval(sprintClock);clearInterval(sprintQuestionClock);sprintClock=null;sprintQuestionClock=null}
 const sprintFormat=t=>new Intl.DateTimeFormat('ru',{hour:'2-digit',minute:'2-digit'}).format(new Date(t));
 const sprintLeft=()=>{const m=Math.max(0,Math.ceil((sprintState.deadline-Date.now())/60000));return m?Math.floor(m/60)+' ч '+String(m%60).padStart(2,'0')+' мин':'Время вышло'};
@@ -1428,7 +1463,7 @@ function openSprint(){
   const players=h('div',{className:'sprint-players'});
   for(let i=0;i<(sprintState.dual?2:1);i++){
     const st=Sprint.stats(sprintState,trainingCatalog,i);
-    players.append(h('section',{className:'sprint-player'},h('small',{textContent:sprintNames[i]}),h('strong',{textContent:st.known+' / 65'}),h('span',{textContent:'Дважды верно · изучено '+st.seen}),h('div',{className:'academy-meter'},h('i',{style:'width:'+Math.round(st.known/65*100)+'%'})),h('small',{textContent:'Ошибок к повторению: '+st.weak+' · Экзамен: '+st.examOk+'/'+st.exam})));
+    players.append(h('section',{className:'sprint-player'},h('small',{textContent:sprintName(i)}),h('strong',{textContent:st.known+' / 65'}),h('span',{textContent:'Дважды верно · изучено '+st.seen}),h('div',{className:'academy-meter'},h('i',{style:'width:'+Math.round(st.known/65*100)+'%'})),h('small',{textContent:'Ошибок к повторению: '+st.weak+' · Экзамен: '+st.examOk+'/'+st.exam})));
   }
   const toggle=h('div',{className:'sprint-toggle'});
   for(const [dual,label] of [[true,'Оба отвечают'],[false,'Я отвечаю, она проверяет']]){
@@ -1443,7 +1478,7 @@ function openSprint(){
     const detail=id==='errors'?'Осталось сложных: '+done:'Дважды верно / проверено: '+done+' / '+max*part.length;
     phaseList.append(h('button',{className:'sprint-phase',ariaPressed:String(sprintState.phase===id),onclick:()=>{if(sprintState.phase!==id)sprintState.current=null;sprintState.phase=id;sprintSave();sprintPlay()}},h('span',{className:'sprint-step',textContent:String(idx+1)}),h('span',{},h('strong',{textContent:title}),h('small',{textContent:desc}),h('small',{textContent:detail})),h('time',{textContent:sprintFormat(sprintState.start+fractions[idx]*span)})));
   });
-  v.replaceChildren(head,toggle,players,btn('Продолжить текущий этап',sprintPlay,'academy-primary'),phaseList,btn('Обычная тренировка',()=>{stopSprintTimers();history.replaceState(null,'',location.pathname+location.search);renderTraining()},'academy-secondary'));
+  v.replaceChildren(head,sprintProfileEditor(),toggle,players,btn('Продолжить текущий этап',sprintPlay,'academy-primary'),phaseList,btn('Обычная тренировка',()=>{stopSprintTimers();history.replaceState(null,'',location.pathname+location.search);renderTraining()},'academy-secondary'));
   sprintClock=setInterval(()=>clock.textContent=sprintLeft(),1000);enter(v);window.scrollTo(0,0);
 }
 function sprintPlay(){
@@ -1451,11 +1486,11 @@ function sprintPlay(){
   const v=$('#v'),item=Sprint.pick(sprintState,trainingCatalog);
   if(!item){
     const p=sprintState.players.slice(0,sprintState.dual?2:1);
-    v.replaceChildren(h('section',{className:'academy-finish'},h('div',{className:'academy-eyebrow',textContent:'Этап завершён'}),h('h2',{textContent:sprintState.phase==='errors'?'Ошибок к повторению нет!':'Отличная работа!'}),...p.map((_,i)=>{const st=Sprint.stats(sprintState,trainingCatalog,i);return h('p',{textContent:sprintNames[i]+': '+st.known+' выучено, экзамен '+st.examOk+'/'+st.exam})})),btn('К плану',openSprint,'academy-primary'));return;
+    v.replaceChildren(h('section',{className:'academy-finish'},h('div',{className:'academy-eyebrow',textContent:'Этап завершён'}),h('h2',{textContent:sprintState.phase==='errors'?'Ошибок к повторению нет!':'Отличная работа!'}),...p.map((_,i)=>{const st=Sprint.stats(sprintState,trainingCatalog,i);return h('p',{textContent:sprintName(i)+': '+st.known+' выучено, экзамен '+st.examOk+'/'+st.exam})})),btn('К плану',openSprint,'academy-primary'));return;
   }
   sprintState.current=item;sprintSave();
   const recipe=trainingCatalog.find(x=>x.name===item.name),start=Date.now(),elapsed=h('span',{textContent:'0 сек'}),clock=h('span',{textContent:sprintLeft()});
-  const headline=h('div',{className:'sprint-turn'},h('div',{},h('small',{textContent:'Сейчас отвечает'}),h('strong',{textContent:sprintNames[item.player]})),h('div',{className:'sprint-turn-clock'},elapsed,clock));
+  const headline=h('div',{className:'sprint-turn'},h('div',{},h('small',{textContent:'Сейчас отвечает'}),h('strong',{textContent:sprintName(item.player)})),h('div',{className:'sprint-turn-clock'},elapsed,clock));
   const body=h('section',{className:'academy-question sprint-question'},h('div',{className:'academy-eyebrow',textContent:sprintState.phase==='exam'?'Экзамен без подсказок':'Назови состав вслух'}),h('h2',{textContent:recipe.name}),IMG[recipe.name]?pic(recipe.name,'sprint-food-photo'):'',h('p',{className:'academy-muted',textContent:'Сначала назови все ингредиенты. Второй участник проверяет только после ответа.'}));
   const feedback=h('div');let done=false,revealed=false;
   const actions=h('div',{className:'sprint-controls'});
