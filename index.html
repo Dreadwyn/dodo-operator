@@ -384,6 +384,15 @@ nav#nav button[aria-pressed=true]{font-weight:700}
 
 
 .sprint-profile{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px;margin:10px 0}.sprint-profile-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.sprint-profile-switch button{font-size:12px;min-height:39px;padding:7px 3px}.sprint-profile-switch button[aria-pressed=true]{color:var(--acc);background:var(--acc-soft);border-color:var(--acc)}.sprint-profile-edit{margin-top:8px;font-size:13px;color:var(--ink-2)}.sprint-profile-edit summary{cursor:pointer;padding:7px 3px;font-weight:600;color:var(--ink)}.sprint-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0 12px}.sprint-profile-fields>div{display:grid;gap:7px;min-width:0}.sprint-profile-fields label{display:grid;gap:4px;font-size:12px}.sprint-profile-fields input{min-width:0;font-size:16px;padding:9px}.sprint-turn strong,.sprint-player small{overflow-wrap:anywhere;min-width:0}
+
+.price-promo{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);margin:0 0 12px}
+.price-promo strong,.price-promo small{display:block}.price-promo small{color:var(--mut);margin-top:5px;font-size:12px}.price-promo button{width:auto;flex-shrink:0;min-height:44px;padding:10px 14px}
+.price-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.price-category{border:1px solid var(--line);padding:13px;background:var(--surface);border-radius:14px;text-align:left;color:var(--ink);min-height:68px}
+.price-category[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}.price-category strong,.price-category small{display:block}.price-category strong{font-size:14px;overflow-wrap:anywhere}.price-category small{font-size:12px;color:var(--mut);margin-top:6px}
+.price-group{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--surface);margin:8px 0}.price-group summary{cursor:pointer;font-weight:700;color:var(--ink);padding:3px 0}.price-group summary span{color:var(--acc)}.price-group ul{padding-left:20px;margin:12px 0 3px;line-height:1.7}.price-group small{color:var(--mut);font-weight:400}.price-actions{display:grid;gap:9px;margin:12px 0}
+@media(max-width:400px){.price-promo{align-items:flex-start;flex-wrap:wrap}.price-promo button{width:100%}}
+
 </style>
 </head>
 <body>
@@ -570,7 +579,7 @@ const PLAN={
 };
 
 function goTab(idx,cardCat){
-  stopSprintTimers();if(location.hash==='#sprint')history.replaceState(null,'',location.pathname+location.search);
+  stopSprintTimers();if(['#sprint','#prices'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
   clearKeys();
   setNav(idx);
   if(idx===0)tests();
@@ -582,14 +591,16 @@ function goTab(idx,cardCat){
 }
 
 // Quiz view
-function quiz(list,name){
+function quiz(list,name,options={}){
   clearKeys();
   let i=0,score=0,bad=[];
   const v=$('#v'),full=!list.retry;
+  const back=options.back||tests;
   const show=()=>{
     clearKeys();
     if(i===list.length){
-      if(full&&NAMES().includes(name)){
+      if(full&&options.onFinish)options.onFinish(score,list.length);
+      if(full&&!options.onFinish&&NAMES().includes(name)){
         const pct=Math.round(score/list.length*100);
         best[name]=Math.max(best[name]||0,pct);
         writeLS('best',best);
@@ -602,8 +613,8 @@ function quiz(list,name){
         h('div',{className:'hero-sub',textContent:`${pct}% · ${msg}`})
       );
       const actions=h('div',{style:'display:flex;flex-direction:column;gap:8px'});
-      if(bad.length)actions.append(btn(`Повторить ошибки (${bad.length})`,()=>{const r=mix(bad);r.retry=1;quiz(r,name)},'btn-primary btn-wide'));
-      actions.append(btn('К списку тестов',tests,'btn-wide'));
+      if(bad.length)actions.append(btn(`Повторить ошибки (${bad.length})`,()=>{const r=mix(bad);r.retry=1;quiz(r,name,options)},'btn-primary btn-wide'));
+      actions.append(btn(options.backLabel||'К списку тестов',back,'btn-wide'));
       v.replaceChildren(res,actions);
       enter(v);
       return;
@@ -611,7 +622,7 @@ function quiz(list,name){
     const q=list[i],optsBox=h('div'),after=h('div');
     const prog=h('i');
     prog.style.transform=`scaleX(${(i)/list.length})`;
-    const backBtn=h('button',{className:'quiz-back',onclick:tests},svgIcon('M15 18l-6-6 6-6',16),'Назад');
+    const backBtn=h('button',{className:'quiz-back',onclick:back},svgIcon('M15 18l-6-6 6-6',16),'Назад');
     const head=h('div',{className:'quiz-head'},
       backBtn,
       h('div',{className:'quiz-meta'},
@@ -715,7 +726,7 @@ function tests(){
   const tiles=h('div',{className:'grid'},...all.map(n=>{
     const p=best[n]||0;
     const tb=h('i');tb.style.transform=`scaleX(${p/100})`;
-    return h('button',{className:'tile',onclick:()=>quiz(gen(n),n)},
+    return h('button',{className:'tile',onclick:()=>n==='Цены'?openPrices():quiz(gen(n),n)},
       h('div',{className:'tile-title',textContent:n}),
       h('div',{style:'width:100%'},
         h('div',{className:'tile-meta'},h('span',{textContent:n in best?'Лучший результат':'Не пройден'}),h('span',{textContent:n in best?p+'%':'—'})),
@@ -727,7 +738,7 @@ function tests(){
   const examBtn=btn('Пробная аттестация: 25 случайных вопросов',()=>quiz(mix(all.flatMap(gen)).slice(0,25),'Аттестация'),'btn-wide');
   examBtn.style.marginTop='12px';
 
-  v.replaceChildren(sprintPromo(),trainingIntro(),hero,planBox,h('h2',{textContent:'Тесты по темам'}),tiles,examBtn);
+  v.replaceChildren(sprintPromo(),trainingIntro(),pricePromo(),hero,planBox,h('h2',{textContent:'Тесты по темам'}),tiles,examBtn);
   enter(v);
 }
 
@@ -883,7 +894,7 @@ function menu(){
     chips.append(b);
   });
   q.oninput=draw;
-  v.replaceChildren(q,chips,list);
+  v.replaceChildren(pricePromo(),q,chips,list);
   draw();
   enter(v);
 }
@@ -1259,7 +1270,7 @@ function renderTraining(){
   }
   if(!recs.length)review.append(h('p',{className:'academy-muted',textContent:'После первого урока здесь появятся твои карточки и даты повторения.'}));
   review.append(h('p',{className:'academy-source',textContent:'Учимся по составам, уже записанным в меню. Доступно '+trainingCatalog.length+' позиций; отсутствующие составы не выдумываем. Это учебная база, не справочник аллергенов.'}));
-  v.replaceChildren(sprintPromo(),h('div',{className:'academy-title'},h('div',{},h('div',{className:'academy-eyebrow',textContent:'Академия оператора'}),h('h2',{textContent:'Составы без подсказок'})),h('span',{className:'academy-pill',textContent:trainingCatalog.length+' позиций'})),statRow,panel,review);
+  v.replaceChildren(sprintPromo(),pricePromo(),h('div',{className:'academy-title'},h('div',{},h('div',{className:'academy-eyebrow',textContent:'Академия оператора'}),h('h2',{textContent:'Составы без подсказок'})),h('span',{className:'academy-pill',textContent:trainingCatalog.length+' позиций'})),statRow,panel,review);
   enter(v);
 }
 function startTraining(kind){
@@ -1478,7 +1489,7 @@ function openSprint(){
     const detail=id==='errors'?'Осталось сложных: '+done:'Дважды верно / проверено: '+done+' / '+max*part.length;
     phaseList.append(h('button',{className:'sprint-phase',ariaPressed:String(sprintState.phase===id),onclick:()=>{if(sprintState.phase!==id)sprintState.current=null;sprintState.phase=id;sprintSave();sprintPlay()}},h('span',{className:'sprint-step',textContent:String(idx+1)}),h('span',{},h('strong',{textContent:title}),h('small',{textContent:desc}),h('small',{textContent:detail})),h('time',{textContent:sprintFormat(sprintState.start+fractions[idx]*span)})));
   });
-  v.replaceChildren(head,sprintProfileEditor(),toggle,players,btn('Продолжить текущий этап',sprintPlay,'academy-primary'),phaseList,btn('Обычная тренировка',()=>{stopSprintTimers();history.replaceState(null,'',location.pathname+location.search);renderTraining()},'academy-secondary'));
+  v.replaceChildren(head,sprintProfileEditor(),toggle,players,btn('Продолжить текущий этап',sprintPlay,'academy-primary'),phaseList,btn('Тренировка цен по категориям',openPrices,'academy-secondary'),btn('Обычная тренировка',()=>{stopSprintTimers();history.replaceState(null,'',location.pathname+location.search);renderTraining()},'academy-secondary'));
   sprintClock=setInterval(()=>clock.textContent=sprintLeft(),1000);enter(v);window.scrollTo(0,0);
 }
 function sprintPlay(){
@@ -1511,6 +1522,61 @@ function sprintPlay(){
 }
 
 
+
+/* PRICE TRAINING START */
+const priceCategories=['Все',...Object.keys(MENU)];
+let priceCat=readLS('price-category-v1','Пиццы');
+if(!priceCategories.includes(priceCat))priceCat='Пиццы';
+let priceResults=readLS('price-results-v1',{});
+if(!priceResults||typeof priceResults!=='object')priceResults={};
+const priceScope=c=>items.filter(x=>c==='Все'||x.c===c);
+const priceNumber=p=>Number(p.replace(/[^0-9]/g,''));
+function priceGroups(list){
+  const m=new Map();
+  for(const x of list){if(!m.has(x.p))m.set(x.p,[]);m.get(x.p).push(x);}
+  return [...m].sort((a,b)=>priceNumber(a[0])-priceNumber(b[0])||a[0].localeCompare(b[0]));
+}
+function priceQuestions(cat,limit=Infinity){
+  const pool=priceScope(cat),global=[...new Set(items.map(x=>x.p))];
+  return mix(pool).slice(0,limit).map(x=>{
+    const distinct=[...new Set(pool.map(y=>y.p))].filter(p=>p!==x.p);
+    const other=distinct.length>=2?distinct:[...new Set([...distinct,...global.filter(p=>p!==x.p)])];
+    // Prefer nearby prices and respect the source's "от" prefix.
+    const near=mix(other).sort((a,b)=>Math.abs(priceNumber(a)-priceNumber(x.p))-Math.abs(priceNumber(b)-priceNumber(x.p))).slice(0,6);
+    const q=['Цена: '+x.n+'?',x.p,...mix(near).slice(0,2)];
+    return q;
+  });
+}
+function pricePromo(){
+  return h('section',{className:'price-promo'},h('div',{},h('strong',{textContent:'Цены по категориям'}),h('small',{textContent:items.length+' позиций · группы одинаковых цен и тесты'})),btn('Учить цены',openPrices,'academy-secondary'));
+}
+function openPrices(){
+  clearKeys();stopSprintTimers();setNav(0);
+  if(location.hash!=='#prices')history.replaceState(null,'','#prices');
+  const v=$('#v'),list=priceScope(priceCat);
+  const top=h('div',{className:'academy-title'},h('div',{},h('div',{className:'academy-eyebrow',textContent:'Академия оператора'}),h('h2',{textContent:'Цены по категориям'})),h('span',{className:'academy-pill',textContent:items.length+' позиций'}));
+  const grid=h('div',{className:'price-categories',ariaLabel:'Категории цен'});
+  for(const c of priceCategories){
+    const r=priceResults[c],count=priceScope(c).length;
+    grid.append(h('button',{className:'price-category',ariaPressed:String(c===priceCat),onclick:()=>{priceCat=c;writeLS('price-category-v1',c);openPrices()}},h('strong',{textContent:c}),h('small',{textContent:count+' поз. '+(r?'· '+r.score+'/'+r.total:'' )})));
+  }
+  function start(limit){
+    const cat=priceCat,qs=priceQuestions(cat,limit);
+    quiz(qs,'Цены: '+cat,{back:openPrices,backLabel:'К категориям цен',onFinish:(score,total)=>{priceResults[cat]={score,total};writeLS('price-results-v1',priceResults);if(cat==='Все'){best['Цены']=Math.max(best['Цены']||0,Math.round(score/total*100));writeLS('best',best);}}});
+  }
+  const actions=h('div',{className:'price-actions'},btn('Тест: '+Math.min(15,list.length)+' вопросов',()=>start(15),'academy-primary'),btn('Все '+list.length+' позиций',()=>start(Infinity),'academy-secondary'));
+  const groups=h('section',{className:'academy-panel'},h('h2',{textContent:'Запоминай группами — '+priceCat}),h('p',{className:'academy-muted',textContent:'Открой группу и запомни позиции с одинаковой ценой. «От» означает начальную цену. Данные из вашего меню, без онлайн-проверки.'}));
+  if(priceCat==='Все'){
+    for(const c of Object.keys(MENU)){const d=h('details',{className:'price-group'},h('summary',{textContent:c+' · '+MENU[c].length+' поз.'}));for(const [p,rows] of priceGroups(priceScope(c)))d.append(priceGroupView(p,rows));groups.append(d);}
+  }else for(const [p,rows] of priceGroups(list))groups.append(priceGroupView(p,rows));
+  v.replaceChildren(top,h('p',{className:'academy-muted',textContent:'Выбери категорию, повтори одинаковые цены и проверь себя.'}),grid,actions,groups,btn('К спринту вдвоём',openSprint,'academy-secondary'));
+  enter(v);
+}
+function priceGroupView(p,rows){
+  return h('details',{className:'price-group'},h('summary',{},h('span',{textContent:p}),h('small',{textContent:' · '+rows.length+' поз.'})),h('ul',{},...rows.map(x=>h('li',{textContent:x.n}))));
+}
+/* PRICE TRAINING END */
+
 // Bottom navigation
 const navItems=[
   ['Тесты','M9 12l2 2 4-4M5 3h14v18H5z'],
@@ -1525,7 +1591,7 @@ navItems.forEach(([n,d],i)=>{
   $('#navInner').append(b);
 });
 
-if(location.hash==='#sprint')openSprint();else tests();
+if(location.hash==='#sprint')openSprint();else if(location.hash==='#prices')openPrices();else tests();
 </script>
 </body>
 </html>
