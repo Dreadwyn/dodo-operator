@@ -1,0 +1,10 @@
+
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE),assert=require('node:assert/strict'),path=require('path'),{pathToFileURL}=require('url');
+(async()=>{const b=await chromium.launch({executablePath:process.env.EDGE_PATH,headless:true});try{
+const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await c.route('**/*',r=>r.request().url().startsWith('file:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
+const res=await p.evaluate(async()=>{const names=items.map(x=>x.n);const bad=[];for(const n of names){try{const im=new Image();im.src=IMG[n];await im.decode();if(!im.naturalWidth||!im.naturalHeight)bad.push(n);}catch{bad.push(n);}}return {total:names.length,photos:ALL_IMG_KEYS().length,missing:bad};});assert.deepEqual(res,{total:168,photos:168,missing:[]});
+await p.locator('#nav').getByRole('button',{name:'Меню',exact:true}).click();await p.getByRole('button',{name:'Десерты',exact:true}).click();assert.equal(await p.locator('.menu-card img').count(),15);await p.locator('.menu-card img').evaluateAll(async ims=>Promise.all(ims.map(i=>{i.loading='eager';return i.decode()})));await p.screenshot({path:path.join(__dirname,'training-dessert-photos.png'),fullPage:true});
+await p.getByRole('button',{name:'Напитки',exact:true}).click();assert.equal(await p.locator('.menu-card img').count(),47);await p.getByRole('button',{name:'Закуски и завтраки',exact:true}).click();assert.equal(await p.locator('.menu-card img').count(),39);
+await p.locator('#nav').getByRole('button',{name:'Тесты',exact:true}).click();await p.getByRole('button',{name:/Фото \(всё\)/}).click();await p.locator('.q-img').waitFor();assert.equal(await p.locator('.q-img').evaluate(async im=>{await im.decode();return im.naturalWidth>0}),true);assert.deepEqual(errs,[]);console.log(JSON.stringify({...res,menu:true,photoQuiz:true,errors:errs}));}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+
