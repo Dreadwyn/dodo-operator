@@ -1,0 +1,57 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const blocks=html.match(/<script>([\s\S]*?)<\/script>/g);
+assert.equal(blocks.length,1); new vm.Script(blocks[0].slice(8,-9));
+const extract=name=>JSON.parse(html.match(new RegExp('^const '+name+'=(.*);$','m'))[1]);
+const D=extract('D'),MENU=extract('MENU');
+const code=html.split('/* TRAINING CORE START */')[1].split('/* TRAINING CORE END */')[0];
+const T=vm.runInNewContext(code+'\nTraining');
+const catalog=T.build(MENU,D);
+assert.equal(catalog.length,65);
+let n=0;
+for(const r of catalog){
+ assert(r.ingredients.length>0 && r.ingredients.every(x=>!x.includes('можно убрать')));
+ assert(T.grade(r.ingredients,r.ingredients.join(', ')).ok);
+ assert(T.grade(r.ingredients,[...r.ingredients].reverse()).ok);
+ assert(!T.grade(r.ingredients,r.ingredients.slice(1)).ok);
+ assert(!T.grade(r.ingredients,[...r.ingredients,'несуществующий ингредиент']).ok);
+ assert(!T.grade(r.ingredients,[]).ok);
+ for(let i=0;i<5;i++){
+  const opts=T.ingredientOptions(r,catalog);
+  assert.equal(opts.filter(x=>r.ingredients.some(y=>T.key(y)===T.key(x))).length,r.ingredients.length);
+  assert(new Set(opts.map(T.key)).size===opts.length);
+  assert(opts.length>r.ingredients.length);
+  const compositions=T.compositionOptions(r,catalog);
+  assert.equal(compositions.length,3);
+  assert.equal(compositions.filter(x=>T.grade(r.ingredients,x).ok).length,1);
+  n+=2;
+ }
+}
+assert(T.grade(['сыр моцарелла','лук красный'],'Моцарелла; красный лук').ok);
+assert(!T.grade(['увеличенная порция моцареллы'],'моцарелла').ok);
+assert(T.grade(['соус ранч','томаты'],'Ранч\nпомидоры').ok);
+const s=T.state(null),r=catalog[0].name,t=Date.now();
+assert.equal(T.apply(s,r,true,'choose',t),10);
+assert.equal(s.records[r].level,1);
+assert.equal(s.records[r].due,t+T.DAY);
+T.apply(s,r,true,'choose',t+1);
+assert.equal(s.records[r].due,t+T.DAY);
+T.apply(s,r,true,'select',t+T.DAY);
+assert.equal(s.records[r].level,2);
+T.apply(s,r,true,'select',t+4*T.DAY);
+assert.equal(s.records[r].level,2);
+let when=s.records[r].due;
+T.apply(s,r,true,'write',when);
+assert.equal(s.records[r].level,3);
+assert.equal(s.records[r].due,when+7*T.DAY);
+T.apply(s,r,false,'write',when+1);
+assert.equal(s.records[r].level,2);
+assert.equal(s.records[r].due,when+1+600000);
+assert.equal(T.apply(s,r,true,'write',when+2,true),0);
+assert(T.queue(catalog,s,'Все','errors',when+2,1000).some(x=>x.name===r));
+assert.equal(T.queue(catalog,s,'Пиццы','free',t,1000).length,38);
+assert.equal(T.queue(catalog,T.state({}),'Все','daily',t,1000).length,65);
+assert.equal(T.queue(catalog,T.state({}),'Все','errors',t,1000).length,0);
+assert.equal(T.streak(T.state({}),t),0);
+assert.equal(T.streak(T.state({days:[new Date(t).toLocaleDateString('sv-SE')]}),t),1);
+console.log(JSON.stringify({recipes:catalog.length,generatedQuestions:n,sourceCategories:Object.fromEntries([...new Set(catalog.map(x=>x.category))].map(c=>[c,catalog.filter(x=>x.category===c).length])),checks:'passed'}));

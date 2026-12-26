@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Тренажёр оператора пиццерии — план на 3 дня</title>
+<title>Тренажёр оператора — Академия меню</title>
 <meta name="description" content="Тренажёр оператора пиццерии в Бишкеке: план подготовки на 3 дня, тесты с разбором ошибок, 3D-карточки меню с фото, скрипты RU/EN/KG, промокоды и адреса.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -245,6 +245,134 @@ details[open] summary::after{content:" ↑"}
   *,*::before,*::after{animation-duration:1ms !important;transition-duration:1ms !important}
   .fc{transition:none}
 }
+/* ACADEMY DESIGN: Swiss orange, crisp grid, strong type, visible learning progress. */
+:root {--acc:#c74000;--acc-soft:#fff0e8;--bg:#f7f7f8;--surface:#fff;--surface-2:#f2f2f3;--ink:#202124;--line:rgba(32,33,36,.12);--academy-orange:#ff4f00;--academy-on:#fff;--academy-hero:#202124;--academy-hero-ink:#fff;--academy-ring:#ff4f00}
+:root[data-theme=dark]{--acc:#ff8247;--acc-soft:#39251d;--bg:#151515;--surface:#202020;--surface-2:#292929;--ink:#fafafa;--line:rgba(255,255,255,.12);--academy-hero:#2b2420;--academy-hero-ink:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--acc:#ff8247;--acc-soft:#39251d;--bg:#151515;--surface:#202020;--surface-2:#292929;--ink:#fafafa;--line:rgba(255,255,255,.12);--academy-hero:#2b2420;--academy-hero-ink:#fff}}
+html,body{font-family:"Golos Text",Arial,system-ui,sans-serif}
+h1,h2,.num,.fc-price{font-family:"Golos Text",Arial,system-ui,sans-serif;font-weight:700;letter-spacing:-.035em}
+main{max-width:880px;padding:18px 20px calc(104px + env(safe-area-inset-bottom,0px))}
+.topbar{padding:8px 0 22px}
+.brand-dot{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--academy-orange);color:white}
+.brand-dot::before{content:"";width:20px;height:20px;clip-path:polygon(50% 0,100% 27%,100% 76%,50% 100%,0 76%,0 27%);background:linear-gradient(135deg,white 50%,#ffd7bc 50%)}
+h1{font-size:17px}
+.nav-inner{grid-template-columns:repeat(5,minmax(0,1fr));max-width:880px}
+nav#nav{box-shadow:0 -5px 24px #0000000a}
+nav#nav button{font-size:12px;min-width:0}
+nav#nav button[aria-pressed=true]{font-weight:700}
+.hero,.plan,.q-card,.box,.tile,.fc-face,.menu-card{border-radius:20px;box-shadow:none}
+.hero{margin-top:14px;padding:22px}
+.hero .num{font-size:52px}
+.plan,.tile,.q-card{border-color:var(--line)}
+.btn-primary{font-weight:700}
+.tile{min-height:96px}
+.tile:hover,.academy-mode:hover,.academy-choice:hover{border-color:var(--acc)}
+.academy-promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,32%);gap:14px;align-items:center;background:var(--academy-hero);color:var(--academy-hero-ink);padding:26px;border-radius:24px;overflow:hidden;position:relative}
+.academy-promo-copy{position:relative;z-index:1}
+.academy-promo h2{font-size:clamp(30px,5vw,50px);line-height:1.02;margin:9px 0 10px;color:inherit;max-width:450px}
+.academy-promo p{color:#e4e1df;font-size:14px;max-width:370px;margin:0 0 20px}
+.academy-eyebrow{font-size:12px;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:var(--acc)}
+.academy-promo .academy-eyebrow,.academy-finish .academy-eyebrow{color:#ffac86}
+.academy-art{display:grid;place-items:center;align-self:stretch;position:relative;isolation:isolate}
+.academy-art::before{content:"";position:absolute;width:115%;aspect-ratio:1;border:1px solid #ff7f48;border-radius:50%;z-index:-1;opacity:.7}
+.academy-pizza{width:100%;max-width:260px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 14px 15px #0005);animation:academy-pop .55s var(--ease) both}
+@keyframes academy-pop{from{opacity:0;transform:scale(.9) rotate(-6deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.academy-inline{display:flex;align-items:baseline;gap:8px;font-size:12px;color:#d6d1cc;margin-bottom:6px}
+.academy-inline strong{font-size:20px;color:#fff}
+.academy-meter{height:9px;border-radius:10px;overflow:hidden;background:var(--surface-2);position:relative}
+.academy-meter i{display:block;background:var(--academy-orange);height:100%;border-radius:10px;transition:width .3s var(--ease)}
+.academy-promo .academy-meter{background:#ffffff25;margin-bottom:16px;max-width:360px}
+.academy-primary,.academy-secondary{border-radius:14px;font-size:15px;font-weight:700;min-height:50px;width:100%;padding:13px 16px}
+.academy-primary{background:#c74000;color:#fff;border:0;box-shadow:0 3px 0 #8c2e00;transition:transform 140ms var(--ease),box-shadow 140ms var(--ease),opacity 140ms}
+.academy-promo .academy-primary{max-width:360px}
+.academy-primary:active{transform:translateY(2px);box-shadow:0 1px 0 #8c2e00}
+.academy-primary:disabled{opacity:.46;cursor:not-allowed;box-shadow:none;transform:none}
+.academy-secondary{color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+.academy-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 20px}
+.academy-title h2{font-size:clamp(26px,5vw,40px);margin:5px 0 0;line-height:1.06}
+.academy-pill{font-weight:600;font-size:12px;border-radius:40px;padding:7px 12px;background:var(--acc-soft);color:var(--acc);white-space:nowrap}
+.academy-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.academy-metric{min-width:0;display:grid;gap:5px;background:var(--surface);border:1px solid var(--line);padding:14px;border-radius:18px}
+.metric-icon,.academy-mode-icon{color:var(--acc);display:grid;place-items:center}
+.metric-icon{justify-self:start}
+.metric-icon svg,.academy-mode-icon svg,.choice-check svg,.academy-back svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.academy-metric strong{font-size:clamp(23px,5vw,32px);line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.academy-metric>span:last-child{font-size:12px;color:var(--mut)}
+.academy-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}
+.academy-panel h2{font-size:21px;margin:0 0 14px}
+.academy-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.academy-mode{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);padding:13px 12px;border-radius:15px;min-height:84px;min-width:0;background:var(--surface)}
+.academy-mode[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
+.academy-mode-icon{width:40px;height:40px;border-radius:12px;background:var(--surface-2);flex-shrink:0}
+.academy-mode span:nth-child(2){flex:1;min-width:0}
+.academy-mode strong,.academy-mode small{display:block;line-height:1.25}
+.academy-mode strong{font-size:14px;margin-bottom:5px}
+.academy-mode small{font-size:12px;color:var(--mut)}
+.academy-radio{width:17px;height:17px;border:1.5px solid var(--line-strong);border-radius:50%;flex-shrink:0}
+.academy-mode[aria-pressed=true] .academy-radio{border:5px solid var(--acc)}
+.academy-fields,.academy-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.academy-fields label{display:grid;gap:6px;font-size:13px;color:var(--ink-2);min-width:0}
+.academy-fields select{min-width:0;text-overflow:ellipsis}
+.academy-actions{margin:12px 0 0}
+.academy-actions button{font-size:13px;line-height:1.2}
+.academy-muted{color:var(--ink-2);font-size:14px;margin:9px 0 14px}
+.academy-source{display:block;font-size:12px;color:var(--mut);margin:12px 0 0}
+.academy-review-row,.academy-error-row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;gap:10px}
+.academy-review-row strong,.academy-review-row small,.academy-error-row small{display:block;font-size:13px}
+.academy-review-row small,.academy-error-row small{color:var(--mut);margin-top:3px}
+.academy-dots{display:flex;gap:4px;flex-shrink:0}
+.academy-dots i{width:12px;height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px}
+.academy-dots i.filled{background:var(--ok);border-color:var(--ok)}
+.academy-lesson-head{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;margin-bottom:16px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.academy-back{display:grid;place-items:center;padding:0;min-width:44px;height:44px}
+.academy-question{background:var(--surface);border:1px solid var(--line);border-radius:23px;padding:22px;color:var(--ink);margin-bottom:14px}
+.academy-question h2{font-size:clamp(24px,4vw,34px);margin:6px 0 15px}
+.academy-food{display:flex;align-items:center;gap:18px;background:var(--surface-2);border-radius:16px;padding:12px}
+.academy-food-photo{width:98px;height:98px;object-fit:contain}
+.academy-food strong,.academy-food small{display:block}
+.academy-food strong{font-size:19px;line-height:1.18;margin-top:3px;overflow-wrap:anywhere}
+.academy-question p{margin-bottom:0}
+.academy-choices{display:grid;gap:9px}
+.ingredient-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.academy-choice{display:flex;align-items:center;text-align:left;gap:11px;border:1.5px solid var(--line);border-radius:14px;padding:13px;background:var(--surface);font-size:14px;min-height:54px;overflow-wrap:anywhere}
+.academy-choice[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.academy-choice.correct{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.academy-choice.incorrect{border-color:var(--no);background:var(--no-soft);color:var(--no)}
+.choice-check{width:23px;height:23px;flex-shrink:0;display:grid;place-items:center;border-radius:7px;border:1.5px solid var(--line-strong);color:transparent}
+.academy-choice[aria-pressed=true] .choice-check{background:var(--acc);border-color:transparent}.academy-choice.correct .choice-check{background:var(--ok);border-color:transparent}
+.academy-choice[aria-pressed=true] .choice-check svg,.academy-choice.correct .choice-check svg{color:var(--surface)}
+.academy-choices textarea{width:100%;resize:vertical;min-height:144px;border:1.5px solid var(--line);border-radius:16px;padding:15px;color:var(--ink);background:var(--surface);font:inherit;font-size:16px;line-height:1.5}
+.academy-choices textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.academy-footer{display:flex;flex-direction:column;gap:6px;margin-top:16px;padding-bottom:10px}
+.academy-reveal{background:transparent;border:none;color:var(--mut);font-size:13px;min-height:44px}
+.academy-feedback{border:1px solid var(--line);border-radius:18px;margin-top:15px;padding:16px;animation:fadeUp .22s var(--ease)}
+.academy-feedback.good{background:var(--ok-soft);color:var(--ok)}
+.academy-feedback.bad{background:var(--no-soft);color:var(--no)}
+.academy-feedback h3{margin:0 0 8px;font-size:19px}
+.academy-feedback p{margin:6px 0;font-size:14px}
+.academy-answer{color:var(--ink);font-weight:500}
+.academy-finish{padding:30px 25px;background:var(--academy-hero);color:white;border-radius:24px}
+.academy-finish h2{color:inherit;font-size:32px;margin:8px 0 16px}
+.academy-score{font-size:64px;font-weight:700;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.academy-reward{color:#ffac86;font-weight:700;font-size:16px}
+.academy-error-row{align-items:flex-start;flex-direction:column;gap:2px}
+.academy-finish~.academy-secondary{margin-top:12px}
+@media(max-width:560px){
+  main{padding:12px 14px calc(100px + env(safe-area-inset-bottom,0px))}
+  .topbar{padding-bottom:16px}.academy-promo{padding:20px;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
+  .academy-promo h2{font-size:32px}.academy-promo p{font-size:13px}.academy-pizza{width:112px;max-width:none}
+  .academy-art::before{width:115px}.academy-panel{padding:14px}.academy-title h2{font-size:27px}
+  .academy-stats{gap:6px}.academy-metric{padding:12px 10px}.academy-metric strong{font-size:25px}
+  .academy-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.academy-mode{min-height:106px;align-items:flex-start;position:relative;flex-direction:column;gap:7px;padding:11px}.academy-mode-icon{width:29px;height:29px}.academy-mode-icon svg{width:18px;height:18px}.academy-mode .academy-radio{position:absolute;top:13px;right:13px}.academy-mode strong{font-size:13px}.academy-mode small{font-size:11px}.academy-mode span:nth-child(2){width:100%}
+  .academy-question{padding:16px}.academy-food-photo{width:76px;height:76px}.academy-food strong{font-size:17px}
+  .academy-choice{padding:11px 9px;font-size:13px;gap:7px}.choice-check{width:20px;height:20px}
+  nav#nav button{font-size:10px;padding:7px 2px}
+  .academy-title{align-items:flex-start}.academy-pill{padding:6px 8px}
+}
+@media(max-width:350px){.academy-art{display:none}.academy-promo{grid-template-columns:1fr}.ingredient-grid,.academy-actions{grid-template-columns:1fr}.academy-pill{display:none}.academy-fields select{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.academy-pizza{animation:none}}
+
+
 </style>
 </head>
 <body>
@@ -340,7 +468,7 @@ const svgIcon=(d,sz=18)=>{const s=document.createElementNS('http://www.w3.org/20
 const items=Object.entries(MENU).flatMap(([c,a])=>a.map(x=>({c,n:x[0],p:x[1]})));
 const pic=(n,cls='')=>h('img',{loading:'lazy',decoding:'async',src:IMG[n],alt:n,className:cls});
 const plain=n=>D[n][0].replace(/ \(можно убр\S*?\)/g,'');
-const PZ=()=>MENU['Пиццы'].map(x=>x[0]).filter(n=>D[n]);
+const PZ=()=>MENU['Пиццы'].map(x=>x[0]).filter(n=>D[n]?.[0]?.trim());
 const ALL_IMG_KEYS=()=>Object.keys(IMG).filter(k=>items.some(i=>i.n===k));
 const PIZZA_IMG_KEYS=()=>MENU['Пиццы'].map(x=>x[0]).filter(n=>IMG[n]);
 
@@ -436,7 +564,8 @@ function goTab(idx,cardCat){
   if(idx===0)tests();
   else if(idx===1)cards(cardCat);
   else if(idx===2)menu();
-  else ref();
+  else if(idx===3)ref();
+  else renderTraining();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -586,7 +715,7 @@ function tests(){
   const examBtn=btn('Пробная аттестация: 25 случайных вопросов',()=>quiz(mix(all.flatMap(gen)).slice(0,25),'Аттестация'),'btn-wide');
   examBtn.style.marginTop='12px';
 
-  v.replaceChildren(hero,planBox,h('h2',{textContent:'Тесты по темам'}),tiles,examBtn);
+  v.replaceChildren(trainingIntro(),hero,planBox,h('h2',{textContent:'Тесты по темам'}),tiles,examBtn);
   enter(v);
 }
 
@@ -913,12 +1042,312 @@ function ref(){
   enter(v);
 }
 
+/* TRAINING CORE START */
+const Training = (() => {
+  const DAY = 86400000;
+  const intervals = [1,3,7,14,30];
+  const curated = {
+    'Чипси Пицца':['фарш','овощи','моцарелла','томатный соус','чипсы со вкусом пепперони'],
+    'Чикен ролл':['тонкая пшеничная лепешка','цыпленок','свежие листья салата айсберг','сыры чеддер и пармезан','томаты','соус ранч'],
+    'Сырный стартер':['моцарелла','пармезан','чеддер','соус ранч','тонкая пшеничная лепешка'],
+    'Грибной Стартер':['шампиньоны','моцарелла','соус ранч','тонкая пшеничная лепешка'],
+    'Острый Стартер':['острый цыпленок','колбаски чоризо','моцарелла','перец халапеньо','соус сальса','тонкая пшеничная лепешка'],
+    'Додстер с ветчиной':['ветчина из цыпленка','томаты','моцарелла','соус ранч','тонкая пшеничная лепешка'],
+    'Додстер Кебаб':['донерное мясо','моцарелла','томаты','бургер соус','тонкая пшеничная лепешка'],
+    'Блины с курицей и грибами':['блины','цыпленок','грибы'],
+    'Омлет с ветчиной и грибами в пите':['омлет','ветчина','шампиньоны','моцарелла','пита'],
+    'Омлет с пепперони в пите':['омлет','пикантная пепперони','томаты','моцарелла','пита'],
+    'Омлет сырный в пите':['омлет','моцарелла','кубики брынзы','сыры чеддер и пармезан','пита'],
+    'Омлет с ветчиной и грибами':['омлет','ветчина','шампиньоны','моцарелла'],
+    'Омлет с пепперони':['омлет','пикантная пепперони','томаты','моцарелла'],
+    'Ланчбокс с крыльями барбекю':['куриные крылышки со специями','картофель из печи','соус барбекю'],
+    'Салат Греческий':['салат айсберг','томаты черри','маслины','огурчики','кубики брынзы','соус бальзамик'],
+    'Торт Шоколадно-малиновый':['воздушно-шоколадные коржи','легкий крем','ягодная начинка'],
+    'Кукис Шоколадный':['шоколадное печенье','глазурь'],
+    'Додобоны':['булочки с корицей','фирменный пломбирный соус']
+  };
+  const groups = [
+    ['моцарелла','сыр моцарелла','сыр моцареллы','моцареллы'],
+    ['увеличенная порция моцареллы','увеличенная порция сыра моцарелла'],
+    ['блю чиз','сыр блю чиз'],
+    ['смесь сыров чеддер и пармезан','сыры чеддер и пармезан','чеддер и пармезан','пармезан и чеддер'],
+    ['красный лук','лук красный'],['сладкий перец','перец сладкий'],
+    ['зелёный перец','перец зелёный'],['халапеньо','острый перец халапеньо','перец халапеньо'],
+    ['огурцы маринованные','маринованные огурчики','маринованные огурцы'],
+    ['солёные огурчики','солёные огурцы'],
+    ['соус ранч','ранч соус','ранч'],['бургер соус','соус бургер'],
+    ['томатный соус','фирменный томатный соус','соус томатный'],
+    ['соус альфредо','фирменный соус альфредо','альфредо','альфредо соус'],
+    ['соус песто','песто соус'],['соус том ям','том ям соус'],
+    ['соус барбекю','барбекю соус'],['соус сальса','сальса'],
+    ['соус сладкий чили','сладкий соус чили','сладкий чили'],
+    ['черри','томаты черри','помидоры черри'],['томаты','помидоры'],
+    ['чеснок сухой','сухой чеснок'],['айсберг салат','салат айсберг','свежие листья салата айсберг'],
+    ['тонкая пшеничная лепешка','пшеничная лепешка','тонкая пшеничная лепёшка','тортилья','тортилья 25 см'],
+    ['кубики брынзы','брынза'],['шампиньоны свежие','свежие шампиньоны','шампиньоны'],
+    ['колбаски чоризо из цыпленка','чоризо из цыпленка'],
+    ['воздушно-шоколадные коржи','шоколадные коржи'],
+    ['фирменный пломбирный соус','пломбирный соус']
+  ];
+  const norm = s => String(s).toLowerCase().replace(/ё/g,'е').replace(/\s*\(можно убрать\)/g,'').replace(/[«»"„“]/g,'').replace(/\s+/g,' ').trim().replace(/[.!]+$/,'').trim();
+  const aliases = new Map(groups.flatMap(g => g.map(x=>[norm(x),norm(g[0])])));
+  const key = s => aliases.get(norm(s)) || norm(s);
+  const split = s => String(s).split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+  const unique = a => [...new Map(a.map(x=>[key(x),x])).values()];
+  const shuffle = (a,rng=Math.random) => {a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const signature = a => unique(a).map(key).sort().join('|');
+  function build(menu, data) {
+    return Object.entries(menu).flatMap(([category,rows])=>rows.flatMap(([name])=>{
+      const source=data[name]?.[0]; if(!source?.trim())return [];
+      const ingredients=unique(curated[name] || split(source).map(x=>x.replace(/\s*\(можно убрать\)/g,'').trim()));
+      return ingredients.length?[{name,category,source,ingredients,descriptionOnly:!!curated[name]}]:[];
+    }));
+  }
+  function grade(expected,answer) {
+    const values=unique(Array.isArray(answer)?answer:split(answer));
+    const good=new Set(expected.map(key)), given=new Set(values.map(key));
+    const missing=expected.filter(x=>!given.has(key(x))), extra=values.filter(x=>!good.has(key(x)));
+    return {ok:missing.length===0&&extra.length===0&&given.size>0,missing,extra,matched:expected.length-missing.length};
+  }
+  function ingredientOptions(recipe,catalog,rng=Math.random){
+    const keys=new Set(recipe.ingredients.map(key));
+    const tokens=s=>new Set(key(s).split(/\s+/).filter(x=>x.length>3&&!['соус','сыр','порция','смесь'].includes(x)));
+    const expectedTokens=new Set(recipe.ingredients.flatMap(x=>[...tokens(x)]));
+    const family = value => {
+      const v=key(value), tags=[];
+      const patterns={flatbread:/лепеш|тортиль|лаваш/,ham:/ветчин/,chicken:/цыпл|курин|куриц/,pepperoni:/пепперони/,chorizo:/чоризо/,tomato:/томат|помидор|черри/,onion:/лук/,pepper:/перец|перц|халапеньо/,mushroom:/шампиньон|гриб/,cheese:/моцарел|сыр|чеддер|пармезан|брынз|блю чиз/,pickle:/огур/,beef:/говядин|донер|фарш|мясо/,potato:/картоф/,salad:/айсберг|салат/};
+      for(const [tag,re] of Object.entries(patterns))if(re.test(v))tags.push(tag);
+      if(v==='овощи')tags.push('tomato','onion','pepper','pickle','potato','salad');
+      if(v==='мясо')tags.push('ham','chicken','pepperoni','chorizo','beef');
+      return tags;
+    };
+    const expectedFamilies=new Set(recipe.ingredients.flatMap(family));
+    const candidates=unique(catalog.flatMap(x=>x.ingredients)).filter(x=>!keys.has(key(x)) && ![...tokens(x)].some(t=>expectedTokens.has(t)) && !family(x).some(t=>expectedFamilies.has(t)));
+    const distractors=shuffle(candidates,rng).slice(0,Math.min(5,Math.max(3,recipe.ingredients.length-1)));
+    return shuffle([...recipe.ingredients,...distractors],rng);
+  }
+  function compositionOptions(recipe,catalog,rng=Math.random){
+    const sig=signature(recipe.ingredients), seen=new Set([sig]);
+    const pool=shuffle(catalog.filter(x=>x.name!==recipe.name&&x.category===recipe.category),rng).concat(shuffle(catalog.filter(x=>x.category!==recipe.category),rng));
+    const opts=[recipe.ingredients];
+    for(const x of pool){const s=signature(x.ingredients);if(!seen.has(s)){seen.add(s);opts.push(x.ingredients)}if(opts.length===3)break}
+    return shuffle(opts,rng);
+  }
+  function state(raw) {
+    const x=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+    const records={};
+    if(x.records&&typeof x.records==='object')for(const [k,v] of Object.entries(x.records)){
+      if(!v||typeof v!=='object')continue;
+      records[k]={level:Math.min(5,Math.max(0,Number(v.level)||0))|0,due:Number.isFinite(v.due)?v.due:0,correct:Math.max(0,Number(v.correct)||0),errors:Math.max(0,Number(v.errors)||0),last:v.last||0,written:Math.max(0,Number(v.written)||0)};
+    }
+    return {records,xp:Math.max(0,Number(x.xp)||0),days:Array.isArray(x.days)?[...new Set(x.days.filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)))].slice(-400):[]};
+  }
+  const dateKey = stamp => {const d=new Date(stamp);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  function streak(s,now=Date.now()){
+    const days=new Set(s.days),d=new Date(now);d.setHours(12,0,0,0);
+    if(!days.has(dateKey(d)))d.setDate(d.getDate()-1);
+    let n=0;while(days.has(dateKey(d))){n++;d.setDate(d.getDate()-1)}return n;
+  }
+  function apply(s,name,ok,mode,now=Date.now(),retry=false){
+    const r=s.records[name]||{level:0,due:0,correct:0,errors:0,last:0,written:0};
+    let xp=0;
+    if(ok){
+      r.correct++;
+      // A review of an already scheduled card never pushes the next review farther away.
+      if(!retry && now>=r.due){
+        const cap=mode==='write'?5:2;
+        if(r.level<cap)r.level++;
+        r.due=now+intervals[Math.max(0,r.level-1)]*DAY;
+      }else if(retry && now>=r.due){r.due=now+600000;}
+      if(mode==='write')r.written++;
+      if(!retry)xp=mode==='write'?15:10;
+    }else{r.errors++;r.level=Math.max(0,r.level-1);r.due=now+600000;}
+    r.last=now;s.records[name]=r;s.xp+=xp;
+    const today=dateKey(now);if(!s.days.includes(today))s.days.push(today);
+    return xp;
+  }
+  function queue(catalog,s,category,kind,now=Date.now(),limit=8){
+    let list=catalog.filter(x=>category==='Все'||x.category===category);
+    if(kind==='errors')list=list.filter(x=>s.records[x.name]?.errors>0&&s.records[x.name]?.level<5);
+    if(kind==='daily')list=list.filter(x=>!s.records[x.name]||s.records[x.name].due<=now);
+    const sort=(a,b)=>{const x=s.records[a.name],y=s.records[b.name];return (x?0:1)-(y?0:1)||(x?.due||0)-(y?.due||0)||(y?.errors||0)-(x?.errors||0)};
+    return shuffle(list).sort(sort).slice(0,limit);
+  }
+  return {build,grade,key,split,signature,ingredientOptions,compositionOptions,state,apply,queue,streak,shuffle,DAY};
+})();
+/* TRAINING CORE END */
+
+/* TRAINING UI START */
+const trainingCatalog=Training.build(MENU,D);
+let trainingState=Training.state(readLS('recipe-training-v2',{}));
+let trainingPrefs={category:'Все',mode:'mixed',count:8,...readLS('recipe-training-prefs-v2',{})};
+const modes=[['mixed','Смешанный','Узнавание → ингредиенты → по памяти'],['choose','Выбери состав','Один верный состав из трёх'],['select','Собери состав','Отметь все нужные ингредиенты'],['write','Напиши состав','Все ингредиенты без подсказок']];
+const modeTitle=m=>modes.find(x=>x[0]===m)?.[1]||'Составы';
+const saveTrain=()=>writeLS('recipe-training-v2',trainingState);
+function trainingStats(){
+  const known=trainingCatalog.filter(x=>(trainingState.records[x.name]?.level||0)>=3).length;
+  const due=Training.queue(trainingCatalog,trainingState,'Все','daily',Date.now(),Infinity).length;
+  const errors=Training.queue(trainingCatalog,trainingState,'Все','errors',Date.now(),Infinity).length;
+  return {known,due,errors,streak:Training.streak(trainingState)};
+}
+function trainingIntro(){
+  const s=trainingStats(), ratio=Math.round(s.known/trainingCatalog.length*100);
+  return h('section',{className:'academy-promo'},
+    h('div',{className:'academy-promo-copy'},
+      h('div',{className:'academy-eyebrow',textContent:'Тренировка составов'}),
+      h('h2',{textContent:'Знай меню наизусть.'}),
+      h('p',{textContent:'Собирай пиццы, отвечай без подсказок и повторяй то, что забыл.'}),
+      h('div',{className:'academy-inline'},h('strong',{textContent:s.known+' / '+trainingCatalog.length}),h('span',{textContent:'выучено'})),
+      h('div',{className:'academy-meter'},h('i',{style:'width:'+ratio+'%'})),
+      btn('Начать тренировку',()=>goTab(4),'academy-primary')
+    ),
+    h('div',{className:'academy-art',ariaHidden:'true'},IMG['Пепперони']?pic('Пепперони','academy-pizza'):h('span',{textContent:'МЕНЮ'}))
+  );
+}
+function renderTraining(){
+  clearKeys();setNav(4);
+  const v=$('#v'),stats=trainingStats();
+  const cats=['Все',...new Set(trainingCatalog.map(x=>x.category))];
+  if(!cats.includes(trainingPrefs.category))trainingPrefs.category='Все';
+  if(!modes.some(m=>m[0]===trainingPrefs.mode))trainingPrefs.mode='mixed';
+  if(![8,15,30,1000].includes(Number(trainingPrefs.count)))trainingPrefs.count=8;
+  const cat=h('select',{ariaLabel:'Категория состава',id:'training-category'});
+  cats.forEach(c=>cat.append(h('option',{value:c,textContent:c})));cat.value=trainingPrefs.category;
+  const count=h('select',{ariaLabel:'Длина урока',id:'training-count'});
+  [[8,'8 заданий'],[15,'15 заданий'],[30,'30 заданий'],[1000,'Все позиции']].forEach(([n,l])=>count.append(h('option',{value:n,textContent:l})));count.value=String(trainingPrefs.count);
+  function savePrefs(){trainingPrefs.category=cat.value;trainingPrefs.count=Number(count.value);writeLS('recipe-training-prefs-v2',trainingPrefs);const now=Date.now();dailyBtn.textContent='Повторение · '+Training.queue(trainingCatalog,trainingState,cat.value,'daily',now,Infinity).length;errorBtn.textContent='Работа над ошибками · '+Training.queue(trainingCatalog,trainingState,cat.value,'errors',now,Infinity).length}
+  cat.onchange=count.onchange=savePrefs;
+  const metric=(value,label,icon)=>h('div',{className:'academy-metric'},h('span',{className:'metric-icon'},svgIcon(icon,20)),h('strong',{textContent:value}),h('span',{textContent:label}));
+  const statRow=h('div',{className:'academy-stats'},
+    metric(stats.streak,'дней подряд','M12 3c2 4 5 6 5 10a5 5 0 1 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 1-5 1-8z'),
+    metric(trainingState.xp,'XP','M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z'),
+    metric(stats.known+'/'+trainingCatalog.length,'выучено','M4 12l5 5L20 6'));
+  const modeList=h('div',{className:'academy-modes',role:'group',ariaLabel:'Режим тренировки'});
+  const glyphs=['M4 6h16M4 12h10M4 18h16M18 10v4M16 12h4','M4 4h16v16H4zM8 12l3 3 5-6','M4 5h7v6H4zM14 5h6M14 9h6M4 15h7v5H4zM14 17h6','M4 20h16M5 15l10-10 4 4-10 10H5z'];
+  modes.forEach(([id,title,sub],i)=>{
+    const b=h('button',{className:'academy-mode',ariaPressed:String(trainingPrefs.mode===id),onclick:()=>{
+      trainingPrefs.mode=id;writeLS('recipe-training-prefs-v2',trainingPrefs);
+      [...modeList.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    }},h('span',{className:'academy-mode-icon'},svgIcon(glyphs[i],22)),h('span',{},h('strong',{textContent:title}),h('small',{textContent:sub})),h('span',{className:'academy-radio'}));
+    modeList.append(b);
+  });
+  const start=(kind)=>{savePrefs();startTraining(kind)};
+  const dailyBtn=btn('Повторение',()=>start('daily'),'academy-secondary'),errorBtn=btn('Работа над ошибками',()=>start('errors'),'academy-secondary');savePrefs();
+  const panel=h('section',{className:'academy-panel'},h('h2',{textContent:'Выбери режим'}),
+    modeList,h('div',{className:'academy-fields'},h('label',{},h('span',{textContent:'Категория'}),cat),h('label',{},h('span',{textContent:'Длина урока'}),count)),
+    btn('Начать урок',()=>start('free'),'academy-primary'),
+    h('div',{className:'academy-actions'},dailyBtn,errorBtn)
+  );
+  const review=h('section',{className:'academy-panel'},h('h2',{textContent:'Твоя карта памяти'}),h('p',{className:'academy-muted',textContent:'После правильного ответа по памяти карточка повторяется через 1, 3, 7, 14 и 30 дней. Ошибка возвращает её в очередь через 10 минут. Выбор ответа не заменяет письменное воспроизведение.'}));
+  const recs=trainingCatalog.filter(x=>trainingState.records[x.name]).sort((a,b)=>(trainingState.records[a.name].due||0)-(trainingState.records[b.name].due||0));
+  for(const x of recs.slice(0,12)){
+    const r=trainingState.records[x.name],days=Math.max(0,Math.ceil((r.due-Date.now())/Training.DAY));
+    review.append(h('div',{className:'academy-review-row'},h('span',{},h('strong',{textContent:x.name}),h('small',{textContent:r.due<=Date.now()?'Пора повторить':days<=1?'Повторить в течение суток':'Через '+days+' дн.'})),
+      h('span',{className:'academy-dots',ariaLabel:'Уровень памяти '+r.level+' из 5'},...Array.from({length:5},(_,i)=>h('i',{className:i<r.level?'filled':''})))));
+  }
+  if(!recs.length)review.append(h('p',{className:'academy-muted',textContent:'После первого урока здесь появятся твои карточки и даты повторения.'}));
+  review.append(h('p',{className:'academy-source',textContent:'Учимся по составам, уже записанным в меню. Доступно '+trainingCatalog.length+' позиций; отсутствующие составы не выдумываем. Это учебная база, не справочник аллергенов.'}));
+  v.replaceChildren(h('div',{className:'academy-title'},h('div',{},h('div',{className:'academy-eyebrow',textContent:'Академия оператора'}),h('h2',{textContent:'Составы без подсказок'})),h('span',{className:'academy-pill',textContent:trainingCatalog.length+' позиций'})),statRow,panel,review);
+  enter(v);
+}
+function startTraining(kind){
+  const initial=Training.queue(trainingCatalog,trainingState,trainingPrefs.category,kind,Date.now(),Number(trainingPrefs.count));
+  const v=$('#v');setNav(4);clearKeys();
+  if(!initial.length){
+    v.replaceChildren(h('section',{className:'academy-panel'},h('h2',{textContent:kind==='errors'?'Нет ошибок для повторения':'Все карточки этой категории пока изучены'}),h('p',{className:'academy-muted',textContent:'Можно начать обычный урок или изменить категорию.'}),btn('К режимам',renderTraining,'academy-primary')));return;
+  }
+  const mode=trainingPrefs.mode;
+  const queue=initial.map((recipe,i)=>({recipe,mode:mode==='mixed'?(kind==='errors'?'write':kind==='daily'&&trainingState.records[recipe.name]?(trainingState.records[recipe.name].level>=2?'write':'select'):[ 'choose','select','write'][i%3]):mode,attempt:0}));
+  let index=0,firstCorrect=0,learned=0,earned=0,results=[],failed=new Set();
+  function finish(){
+    const s=trainingStats(),pct=Math.round(firstCorrect/initial.length*100);
+    const section=h('section',{className:'academy-finish'},h('div',{className:'academy-eyebrow',textContent:'Урок завершён'}),h('h2',{textContent:pct===100?'Отличная работа!':'Ещё на шаг ближе'}),h('div',{className:'academy-score',textContent:pct+'%'}),h('p',{textContent:'С первой попытки: '+firstCorrect+' из '+initial.length+' · Повторено ошибок: '+learned}),h('div',{className:'academy-reward',textContent:'+'+earned+' XP · '+s.streak+' дн. подряд'}));
+    const details=h('section',{className:'academy-panel'},h('h2',{textContent:'Разбор урока'}));
+    for(const r of results.filter(x=>!x.ok)){
+      details.append(h('div',{className:'academy-error-row'},h('strong',{textContent:r.name}),r.missing.length?h('small',{textContent:'Пропущено: '+r.missing.join(', ')}):'',r.extra.length?h('small',{textContent:'Лишнее: '+r.extra.join(', ')}):''));
+    }
+    if(!results.some(x=>!x.ok))details.append(h('p',{className:'academy-muted',textContent:'Все ответы верные.'}));
+    if(failed.size)details.append(h('p',{className:'academy-muted',textContent:'Ещё нужно закрепить: '+[...failed].join(', ')}));
+    v.replaceChildren(section,details,btn('Ещё урок',()=>startTraining('free'),'academy-primary'),btn('К режимам',renderTraining,'academy-secondary btn-wide'));
+    enter(v);window.scrollTo(0,0);
+  }
+  function show(){
+    clearKeys();
+    if(index>=queue.length){finish();return}
+    const {recipe,mode:taskMode,attempt}=queue[index];
+    const picked=new Set();let answered=false;let chosen=null;let input;
+    const progress=h('i',{style:'width:'+Math.round(index/queue.length*100)+'%'});
+    const count=h('span',{textContent:(index+1)+' / '+queue.length});
+    const header=h('div',{className:'academy-lesson-head'},h('button',{className:'academy-back',ariaLabel:'Выйти из урока',onclick:renderTraining},svgIcon('M15 18l-6-6 6-6',20)),h('div',{className:'academy-meter'},progress),count);
+    const card=h('section',{className:'academy-question'},h('div',{className:'academy-eyebrow',textContent:attempt?'Повтор ошибки':modeTitle(taskMode)}),
+      h('h2',{textContent:taskMode==='choose'?'Какой состав верный?':taskMode==='select'?'Выбери все ингредиенты':'Напиши все ингредиенты'}),
+      h('div',{className:'academy-food'},IMG[recipe.name]?pic(recipe.name,'academy-food-photo'):'',h('div',{},h('small',{textContent:recipe.category}),h('strong',{textContent:recipe.name}))),
+      h('p',{className:'academy-muted',textContent:taskMode==='write'?'Разделяй ингредиенты запятыми или переносом строки. Порядок не важен.':taskMode==='select'?'Можно выбрать несколько. Лишние и пропущенные ингредиенты считаются ошибкой.':'Выбери только один вариант.'}),
+      recipe.descriptionOnly?h('small',{className:'academy-source',textContent:'Позиция с описанием: проверяем только указанные в нём компоненты.'}):'');
+    const choices=h('div',{className:'academy-choices'+(taskMode==='select'?' ingredient-grid':'')});
+    const feedback=h('div',{className:'academy-feedback-slot',role:'status',ariaLive:'polite'});
+    const check=btn('Проверить',()=>submit(false),'academy-primary');check.disabled=true;
+    const reveal=btn('Не помню · показать состав',()=>submit(true),'academy-reveal');
+    function ready(){
+      check.disabled=taskMode==='write'?!input.value.trim():taskMode==='choose'?!chosen:picked.size===0;
+    }
+    if(taskMode==='write'){
+      input=h('textarea',{placeholder:'Например: томатный соус, ...',ariaLabel:'Напиши состав',rows:5,autocomplete:'off',spellcheck:false,oninput:ready});
+      choices.append(input);
+      const hint=h('small',{className:'academy-muted',textContent:'Не нужно писать «можно убрать». Уточнения вроде двойной порции важны.'});
+      choices.append(hint);
+    }else{
+      const options=taskMode==='choose'?Training.compositionOptions(recipe,trainingCatalog):Training.ingredientOptions(recipe,trainingCatalog);
+      for(const opt of options){
+        const b=h('button',{className:'academy-choice',ariaPressed:'false',onclick:()=>{
+          if(answered)return;
+          if(taskMode==='choose'){chosen=opt;[...choices.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
+          else {if(picked.has(opt))picked.delete(opt);else picked.add(opt);b.setAttribute('aria-pressed',String(picked.has(opt)))}
+          ready();
+        }},h('span',{className:'choice-check'},svgIcon('M5 12l5 5L19 7',16)),h('span',{textContent:Array.isArray(opt)?opt.join(', '):opt}));
+        choices.append(b);
+      }
+    }
+    function submit(skip){
+      if(answered||(!skip&&check.disabled))return;answered=true;
+      const answer=skip?[]:taskMode==='write'?input.value:taskMode==='choose'?chosen:[...picked];
+      const g=Training.grade(recipe.ingredients,answer);
+      const ok=!skip&&g.ok;
+      if(!attempt&&ok)firstCorrect++;
+      if(attempt&&ok){learned++;failed.delete(recipe.name)}
+      if(!ok){failed.add(recipe.name);if(attempt<2)queue.push({recipe,mode:'write',attempt:attempt+1})}
+      if(!attempt)results.push({name:recipe.name,ok,missing:g.missing,extra:g.extra});
+      earned+=Training.apply(trainingState,recipe.name,ok,taskMode,Date.now(),!!attempt);saveTrain();
+      [...choices.querySelectorAll('button,textarea')].forEach(el=>el.disabled=true);
+      if(taskMode==='select'){
+        const answerKeys=new Set(recipe.ingredients.map(Training.key));
+        [...choices.children].forEach(el=>{const value=el.lastChild.textContent;el.classList.toggle('correct',answerKeys.has(Training.key(value)));el.classList.toggle('incorrect',picked.has(value)&&!answerKeys.has(Training.key(value)))});
+      }
+      feedback.replaceChildren(h('div',{className:'academy-feedback '+(ok?'good':'bad')},
+        h('h3',{textContent:ok?'Верно!':'Запомним вместе'}),
+        !ok&&g.missing.length?h('p',{textContent:'Пропущено: '+g.missing.join(', ')}):'',
+        !ok&&g.extra.length?h('p',{textContent:'Лишнее: '+g.extra.join(', ')}):'',
+        h('p',{className:'academy-answer',textContent:'Состав из базы: '+recipe.source}),
+        !ok&&attempt<2?h('small',{textContent:'Эта позиция вернётся в конце урока.'}):''));
+      progress.style.width=Math.round((index+1)/queue.length*100)+'%';count.textContent=(index+1)+' / '+queue.length;
+      footer.replaceChildren(btn(index+1>=queue.length?'Результат':'Дальше',()=>{index++;show()},'academy-primary'));
+      feedback.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
+    const footer=h('div',{className:'academy-footer'},check,reveal);
+    v.replaceChildren(header,card,choices,feedback,footer);
+    enter(v);window.scrollTo(0,0);
+  }
+  show();
+}
+/* TRAINING UI END */
+
 // Bottom navigation
 const navItems=[
   ['Тесты','M9 12l2 2 4-4M5 3h14v18H5z'],
   ['Карточки','M7 7h13v13H7zM4 17V4h13'],
   ['Меню','M4 6h16M4 12h16M4 18h16'],
-  ['Шпаргалка','M6 3h9l4 4v14H6zM9 11h7M9 15h7']
+  ['Шпаргалка','M6 3h9l4 4v14H6zM9 11h7M9 15h7'],
+  ['Составы','M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8']
 ];
 navItems.forEach(([n,d],i)=>{
   const b=h('button',{onclick:()=>goTab(i)},svgIcon(d,18),h('span',{textContent:n}));
